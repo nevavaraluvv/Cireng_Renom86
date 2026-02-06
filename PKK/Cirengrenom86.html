@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cireng Renom86 - Aplikasi Kasir & Menu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #d35400;
+            --primary-dark: #a04000;
+            --accent: #27ae60;
+            --bg: #fdfaf7;
+            --white: #ffffff;
+            --text: #333;
+        }
+
+        * { box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background: var(--bg); margin: 0; color: var(--text); padding-bottom: 50px; }
+        
+        /* Utility */
+        .hidden { display: none !important; }
+
+        /* Login Page */
+        #login-page {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary), #e67e22);
+        }
+        .login-card {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            width: 90%;
+            max-width: 350px;
+            text-align: center;
+        }
+        .login-card h2 { color: var(--primary); margin-bottom: 20px; }
+        .login-card input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            outline: none;
+        }
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        /* Header & Nav */
+        header { background: var(--primary); color: white; padding: 20px; text-align: center; border-radius: 0 0 25px 25px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        header h1 { margin: 0; font-size: 1.5rem; letter-spacing: 2px; }
+
+        .nav-tabs { display: flex; justify-content: center; gap: 10px; margin: 20px 0; position: sticky; top: 0; background: var(--bg); padding: 10px; z-index: 10; }
+        .tab { padding: 10px 25px; background: #eee; border-radius: 20px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .tab.active { background: var(--primary); color: white; }
+
+        .page { padding: 10px; max-width: 800px; margin: auto; }
+
+        /* Menu Grid */
+        .menu-grid { 
+            display: grid; 
+            grid-template-columns: repeat(2, 1fr); 
+            gap: 15px; 
+            margin-bottom: 20px;
+        }
+        
+        @media (min-width: 600px) {
+            .menu-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        .menu-card { background: var(--white); border-radius: 15px; overflow: hidden; box-shadow: 0 4px 8px rgba(0,0,0,0.05); transition: transform 0.2s; }
+        .menu-card:active { transform: scale(0.95); }
+        
+        .img-container {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            overflow: hidden;
+            background: #f0f0f0;
+            position: relative;
+        }
+        
+        /* Placeholder Icon jika gambar tidak ada */
+        .img-container::before {
+            content: '🍕';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            opacity: 0.3;
+        }
+
+        .img-container img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover;
+            position: relative;
+            z-index: 1;
+        }
+
+        .menu-content { padding: 12px; text-align: center; }
+        .menu-content h4 { margin: 0; font-size: 0.85rem; height: 40px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .menu-content p { color: var(--primary); font-weight: bold; margin: 5px 0; }
+        .btn-add { width: 100%; background: var(--accent); color: white; border: none; padding: 8px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+
+        .category-title { margin: 25px 0 10px; border-left: 5px solid var(--primary); padding-left: 10px; color: var(--primary); font-size: 1.1rem; }
+
+        /* Cart */
+        .cart-item { display: flex; justify-content: space-between; align-items: center; background: white; padding: 15px; border-radius: 10px; margin-bottom: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .btn-remove { background: #ff7675; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+        
+        .total-section { background: white; padding: 20px; border-radius: 15px; text-align: right; margin-top: 20px; border-top: 4px solid var(--primary); box-shadow: 0 -5px 15px rgba(0,0,0,0.05); }
+        .btn-finish { background: var(--primary); color: white; width: 100%; padding: 15px; border: none; border-radius: 10px; font-size: 1.1rem; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-finish:hover { background: var(--primary-dark); }
+
+        /* Receipt (Hidden by default) */
+        #receipt { display: none; font-family: 'Courier New', Courier, monospace; padding: 20px; background: white; color: #000; }
+        .receipt-header { text-align: center; border-bottom: 1px dashed #000; padding-bottom: 10px; margin-bottom: 10px; }
+
+        @media print {
+            .no-print { display: none !important; }
+            #receipt { display: block !important; }
+            body { background: white; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- HALAMAN LOGIN -->
+<div id="login-page">
+    <div class="login-card">
+        <h2>LOGIN KASIR</h2>
+        <input type="text" id="username" placeholder="Username (admin)">
+        <input type="password" id="password" placeholder="Password (123)">
+        <button class="btn-login" onclick="handleLogin()">MASUK</button>
+        <p id="login-msg" style="color:red; font-size: 0.8rem; margin-top: 10px;"></p>
+    </div>
+</div>
+
+<!-- HALAMAN UTAMA (Hidden sampai login) -->
+<div id="main-app" class="hidden">
+    <header class="no-print">
+        <h1>CIRENG RENOM86</h1>
+        <small>Juara Renyahnya, Juara Rasanya!</small>
+    </header>
+
+    <div class="nav-tabs no-print">
+        <div id="tab-menu" class="tab active" onclick="showPage('menu')">📖 Menu</div>
+        <div id="tab-cart" class="tab" onclick="showPage('cart')">🛒 Keranjang (<span id="count">0</span>)</div>
+        <div class="tab" onclick="handleLogout()" style="background: #ff7675; color: white;">🚪</div>
+    </div>
+
+    <div id="menu" class="page no-print">
+        <h3 class="category-title">Varian Cireng</h3>
+        <div class="menu-grid" id="grid-cireng"></div>
+
+        <h3 class="category-title">Minuman Segar</h3>
+        <div class="menu-grid" id="grid-minuman"></div>
+
+        <h3 class="category-title">Snack & Salad</h3>
+        <div class="menu-grid" id="grid-snack"></div>
+    </div>
+
+    <div id="cart" class="page hidden no-print">
+        <div id="cart-items">
+            <p style="text-align:center; padding: 50px 0;">Keranjang masih kosong...</p>
+        </div>
+        
+        <div class="total-section">
+            <div style="margin-bottom: 15px; text-align: left;">
+                <label style="font-size: 0.9rem; font-weight: bold;">Metode Pembayaran:</label>
+                <select id="method" style="padding:10px; width: 100%; border-radius: 8px; border: 1px solid #ddd; margin-top: 5px;">
+                    <option>Tunai</option>
+                    <option>QRIS / Transfer</option>
+                </select>
+            </div>
+            <h3 style="margin-bottom: 20px;">Total: <span id="total-price" style="color: var(--primary);">Rp 0</span></h3>
+            <button class="btn-finish" onclick="processOrder()">PROSES & CETAK STRUK</button>
+        </div>
+    </div>
+</div>
+
+<!-- STRUK (Hanya muncul saat print) -->
+<div id="receipt">
+    <div class="receipt-header">
+        <h2 style="margin:0">CIRENG RENOM86</h2>
+        <p style="font-size: 0.8rem;">Jl. Taman Safari Desa Gendol Kec. Purwosari<br>Kab. Pasuruan</p>
+    </div>
+    <div id="receipt-date" style="font-size: 0.8rem; margin-bottom: 10px;"></div>
+    <div id="receipt-list"></div>
+    <p>--------------------------------</p>
+    <div id="receipt-total" style="text-align:right; font-weight:bold; font-size: 1.1rem;"></div>
+    <p id="receipt-method" style="text-align:right; font-size: 0.8rem;"></p>
+    <p>--------------------------------</p>
+    <center><p style="font-size: 0.8rem;">Terima Kasih Atas Kunjungan Anda!<br>Follow IG: @cireng_renom86</p></center>
+</div>
+
+<script>
+    // DATA MENU (Untuk gambar, jika online, sebaiknya upload ke Imgur/PostImage dan ganti linknya di sini)
+    // Untuk saat ini saya biarkan teks Alt-nya informatif.
+    const menuData = {
+        cireng: [
+            { id: 1, nama: 'Cireng Ayam Suwir Pedas', harga: 1000, img: 'Cireng Pedas Ayam Suwir.jpg' },
+            { id: 2, nama: 'Cireng Ayam Suwir Ori', harga: 1000, img: 'Ayam Ori.jpg' },
+            { id: 3, nama: 'Cireng Keju Creamy', harga: 1000, img: 'Keju.jpg' },
+            { id: 4, nama: 'Cireng Sosis', harga: 1000, img: 'Sosis.jpg' },
+            { id: 5, nama: 'Cireng Isi Usus Pedas', harga: 1000, img: 'Cireng Isi Usus Pedas.jpg' },
+            { id: 6, nama: 'Cireng Kuah Mercon', harga: 1000, img: 'Cireng Kuah Mercon.jpg' },
+            { id: 7, nama: 'Cireng Pedas Gurih', harga: 1000, img: 'Cireng Pedas Gurih.jpg' }
+        ],
+        minuman: [
+            { id: 8, nama: 'Es Teh Manis', harga: 3000, img: 'Es Teh.jpg' },
+            { id: 9, nama: 'Es Jeruk Peras', harga: 5000, img: 'Es Jeruk.jpg' }
+        ],
+        snack: [
+            { id: 10, nama: 'Sosis Bakar Jumbo', harga: 8000, img: 'Sosis Bakar.jpg' },
+            { id: 11, nama: 'Bakso Bakar Madu', harga: 7000, img: 'Bakso Bakar Madu.jpg' },
+            { id: 12, nama: 'Salad Sayur', harga: 8000, img: 'Salad Sayur.jpg' }
+        ]
+    };
+
+    let cart = [];
+    let total = 0;
+
+    // LOGIN LOGIC
+    function handleLogin() {
+        const user = document.getElementById('username').value;
+        const pass = document.getElementById('password').value;
+        
+        // Simpel login (Ganti sesuai keinginan)
+        if(user === "admin" && pass === "123") {
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            initMenu();
+        } else {
+            document.getElementById('login-msg').innerText = "Username atau Password Salah!";
+        }
+    }
+
+    function handleLogout() {
+        location.reload(); // Reset semua state
+    }
+
+    // RENDER MENU
+    function initMenu() {
+        renderCategory('grid-cireng', menuData.cireng);
+        renderCategory('grid-minuman', menuData.minuman);
+        renderCategory('grid-snack', menuData.snack);
+    }
+
+    function renderCategory(targetId, items) {
+        const container = document.getElementById(targetId);
+        container.innerHTML = items.map(item => `
+            <div class="menu-card">
+                <div class="img-container">
+                    <img src="${item.img}" alt="${item.nama}" onerror="this.style.display='none'">
+                </div>
+                <div class="menu-content">
+                    <h4>${item.nama}</h4>
+                    <p>Rp ${item.harga.toLocaleString()}</p>
+                    <button class="btn-add" onclick="addToCart('${item.nama}', ${item.harga})">Tambah</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // NAVIGATION
+    function showPage(pageId) {
+        document.getElementById('menu').classList.add('hidden');
+        document.getElementById('cart').classList.add('hidden');
+        document.getElementById('tab-menu').classList.remove('active');
+        document.getElementById('tab-cart').classList.remove('active');
+
+        document.getElementById(pageId).classList.remove('hidden');
+        document.getElementById('tab-' + pageId).classList.add('active');
+    }
+
+    // CART LOGIC
+    function addToCart(nama, harga) {
+        cart.push({ id: Date.now(), nama, harga });
+        updateCart();
+        
+        // Feedback visual kecil
+        const count = document.getElementById('count');
+        count.style.transform = "scale(1.5)";
+        setTimeout(() => count.style.transform = "scale(1)", 200);
+    }
+
+    function removeFromCart(id) {
+        cart = cart.filter(item => item.id !== id);
+        updateCart();
+    }
+
+    function updateCart() {
+        const list = document.getElementById('cart-items');
+        total = cart.reduce((sum, item) => sum + item.harga, 0);
+        
+        document.getElementById('count').innerText = cart.length;
+        document.getElementById('total-price').innerText = `Rp ${total.toLocaleString()}`;
+
+        if(cart.length === 0) {
+            list.innerHTML = '<p style="text-align:center; padding: 50px 0;">Keranjang kosong</p>';
+        } else {
+            list.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <div>
+                        <div style="font-weight:bold">${item.nama}</div>
+                        <div style="font-size:0.8rem; color:var(--primary)">Rp ${item.harga.toLocaleString()}</div>
+                    </div>
+                    <button class="btn-remove" onclick="removeFromCart(${item.id})">Hapus</button>
+                </div>
+            `).join('');
+        }
+    }
+
+    // ORDER PROCESS
+    function processOrder() {
+        if(cart.length === 0) return alert("Keranjang masih kosong!");
+        
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('id-ID') + " " + now.toLocaleTimeString('id-ID');
+        
+        document.getElementById('receipt-date').innerText = "Waktu: " + dateStr;
+        document.getElementById('receipt-list').innerHTML = cart.map(i => `
+            <div style="display:flex; justify-content:space-between; font-size: 0.9rem; margin-bottom: 5px;">
+                <span>${i.nama}</span>
+                <span>${i.harga.toLocaleString()}</span>
+            </div>
+        `).join('');
+        
+        document.getElementById('receipt-total').innerText = "TOTAL: Rp " + total.toLocaleString();
+        document.getElementById('receipt-method').innerText = "Bayar: " + document.getElementById('method').value;
+
+        window.print();
+        
+        // Reset after print
+        cart = [];
+        updateCart();
+        showPage('menu');
+    }
+</script>
+
+</body>
+</html>
